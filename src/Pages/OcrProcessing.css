@@ -4,8 +4,6 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
-    max-width: 1400px;
-    margin: 0 auto;
     width: 100%;
 }
 
@@ -804,9 +802,9 @@
 .export-pdf-btn,
 .export-excel-btn,
 .clear-data-btn {
-    height: 46px;
+    height: 48px;
     border-radius: 12px;
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -1116,4 +1114,78 @@
         width: 100%;
         box-sizing: border-box;
     }
+}
+
+/* ==========================================================================
+   DARK THEME OVERRIDES
+   ========================================================================== */
+.dashboard-root.dark-theme .ocr-card {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.dashboard-root.dark-theme .page-title,
+.dashboard-root.dark-theme .card-title,
+.dashboard-root.dark-theme .upload-main-text,
+.dashboard-root.dark-theme .datagrid-table th,
+.dashboard-root.dark-theme .totals-label,
+.dashboard-root.dark-theme .grand-total .totals-label,
+.dashboard-root.dark-theme .grand-total .totals-value,
+.dashboard-root.dark-theme .ocr-toast {
+    color: #f8fafc;
+}
+
+.dashboard-root.dark-theme .page-subtitle,
+.dashboard-root.dark-theme .card-subtitle,
+.dashboard-root.dark-theme .upload-sub-text,
+.dashboard-root.dark-theme .step-label {
+    color: #94a3b8;
+}
+
+.dashboard-root.dark-theme .upload-dropzone {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+.dashboard-root.dark-theme .file-progress-container,
+.dashboard-root.dark-theme .table-header-toolbar,
+.dashboard-root.dark-theme .preview-toolbar,
+.dashboard-root.dark-theme .datagrid-pagination,
+.dashboard-root.dark-theme .summary-totals {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+.dashboard-root.dark-theme .datagrid-table th,
+.dashboard-root.dark-theme .datagrid-table td,
+.dashboard-root.dark-theme .datagrid-wrapper {
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+.dashboard-root.dark-theme .search-box input,
+.dashboard-root.dark-theme .cell-input {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #475569;
+}
+
+.dashboard-root.dark-theme .search-box input:focus,
+.dashboard-root.dark-theme .cell-input:focus {
+    border-color: #3b82f6;
+    background: #0f172a;
+}
+
+.dashboard-root.dark-theme .datagrid-table tr:hover td {
+    background-color: #334155;
+}
+
+.dashboard-root.dark-theme .totals-row {
+    border-color: #334155;
+}
+
+.dashboard-root.dark-theme .ocr-toast {
+    background: #1e293b;
+    border: 1px solid #334155;
 }
