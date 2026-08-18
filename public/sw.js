@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wizzo-ocr-v1';
+const CACHE_NAME = 'wizzo-ocr-v2';
 const urlsToCache = [
     '/',
     '/index.html',
@@ -31,14 +31,26 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
+
+    const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
+    // Network-first for navigation (HTML) to ensure users get the latest Vercel deployment
+    if (event.request.mode === 'navigate') {
+        event.respondWith(
+            fetch(event.request).catch(() => {
+                return caches.match('/');
+            })
+        );
+        return;
+    }
+
+    // Cache-first for other assets (JS, CSS, Images)
     event.respondWith(
         caches.match(event.request).then((cachedResponse) => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-            return fetch(event.request).catch(() => {
-                return caches.match('/');
-            });
+            return cachedResponse || fetch(event.request);
         })
     );
 });
