@@ -22,6 +22,7 @@ export default function OcrProcessing({ currency }) {
     const [ocrStatus, setOcrStatus] = useState('Idle'); // 'Idle' | 'Ready' | 'Processing' | 'Completed' | 'Failed'
     const [isProcessing, setIsProcessing] = useState(false);
     const [toastMessage, setToastMessage] = useState(null);
+    const [toastType, setToastType] = useState('success');
 
     // Extracted Invoice Items State (Starts empty on initial load)
     const [items, setItems] = useState([]);
@@ -37,8 +38,9 @@ export default function OcrProcessing({ currency }) {
     const [discount, setDiscount] = useState(0);
 
     // Notification Toast Helper
-    const showToast = (msg) => {
+    const showToast = (msg, type = 'success') => {
         setToastMessage(msg);
+        setToastType(type);
         setTimeout(() => setToastMessage(null), 3000);
     };
 
@@ -93,9 +95,85 @@ export default function OcrProcessing({ currency }) {
     };
 
     // 2. OCR API Conversion Flow
+    // const handleConvertOCR = async () => {
+    //     if (!file && !filePreviewUrl) {
+    //         alert('Please upload a document first!');
+    //         return;
+    //     }
+
+    //     setOcrStatus('Processing');
+    //     setIsProcessing(true);
+
+    //     try {
+    //         // Pre-flight health check
+    //         const healthRes = await fetch('https://api.extraction.wizzo.in/health').catch(() => null);
+    //         let isHealthy = false;
+
+    //         if (healthRes && healthRes.ok) {
+    //             const healthData = await healthRes.json().catch(() => ({}));
+    //             if (healthData.status === 'ok') {
+    //                 isHealthy = true;
+    //             }
+    //         }
+
+    //         if (!isHealthy) {
+    //             setOcrStatus('Error');
+    //             setIsProcessing(false);
+    //             showToast('OCR Server is offline or unreachable.', 'error');
+    //             return;
+    //         }
+
+    //         // Create Form Data for API request
+    //         const formData = new FormData();
+    //         if (file) {
+    //             formData.append('document', file);
+    //         }
+
+    //         // Try calling OCR API endpoint
+    //         const response = await fetch('/api/ocr/convert', {
+    //             method: 'POST',
+    //             body: formData,
+    //         }).catch(() => null);
+
+    //         if (response && response.ok) {
+    //             const result = await response.json();
+    //             if (result.success && Array.isArray(result.data)) {
+    //                 const formatted = result.data.map((item, index) => ({
+    //                     id: Date.now() + index,
+    //                     itemName: item.itemName || 'Extracted Item',
+    //                     qty: item.qty || 1,
+    //                     unit: item.unit || 'Pcs',
+    //                     rate: item.rate || 100,
+    //                     amount: item.amount || (item.qty || 1) * (item.rate || 100),
+    //                     tax: ((item.amount || (item.qty || 1) * (item.rate || 100)) * 0.1),
+    //                     total: (item.amount || 100) * 1.1,
+    //                 }));
+    //                 setItems(formatted);
+    //             }
+    //         } else {
+    //             // Mock fallback OCR response
+    //             setTimeout(() => {
+    //                 const mockExtractedData = [
+    //                     { id: Date.now() + 1, itemName: 'OCR Invoice Line Item #1', qty: 3, unit: 'Units', rate: 150, amount: 450, tax: 45, total: 495 },
+    //                     { id: Date.now() + 2, itemName: 'Extracted Service Charge', qty: 1, unit: 'Job', rate: 220, amount: 220, tax: 22, total: 242 },
+    //                     { id: Date.now() + 3, itemName: 'Software Processing Module', qty: 2, unit: 'Lic', rate: 310, amount: 620, tax: 62, total: 682 },
+    //                 ];
+    //                 setItems(mockExtractedData);
+    //             }, 1200);
+    //         }
+    //     } finally {
+    //         setTimeout(() => {
+    //             setIsProcessing(false);
+    //             setOcrStatus('Completed');
+    //             showToast('OCR Data Extracted Successfully!');
+    //         }, 1300);
+    //     }
+    // };
+
+
     const handleConvertOCR = async () => {
-        if (!file && !filePreviewUrl) {
-            alert('Please upload a document first!');
+        if (!file) {
+            showToast('Please upload a document first!', 'error');
             return;
         }
 
@@ -103,50 +181,303 @@ export default function OcrProcessing({ currency }) {
         setIsProcessing(true);
 
         try {
-            // Create Form Data for API request
-            const formData = new FormData();
-            if (file) {
-                formData.append('document', file);
-            }
 
-            // Try calling OCR API endpoint
-            const response = await fetch('/api/ocr/convert', {
-                method: 'POST',
-                body: formData,
-            }).catch(() => null);
+            console.log("========== OCR START ==========");
+            console.log("Selected File:", file);
 
-            if (response && response.ok) {
-                const result = await response.json();
-                if (result.success && Array.isArray(result.data)) {
-                    const formatted = result.data.map((item, index) => ({
-                        id: Date.now() + index,
-                        itemName: item.itemName || 'Extracted Item',
-                        qty: item.qty || 1,
-                        unit: item.unit || 'Pcs',
-                        rate: item.rate || 100,
-                        amount: item.amount || (item.qty || 1) * (item.rate || 100),
-                        tax: ((item.amount || (item.qty || 1) * (item.rate || 100)) * 0.1),
-                        total: (item.amount || 100) * 1.1,
-                    }));
-                    setItems(formatted);
+            // ==========================
+            // HEALTH CHECK
+            // ==========================
+            console.log("Checking OCR Server Health...");
+
+            const healthRes = await fetch(
+                'http://api.extraction.wizzo.in/health'
+            ).catch((err) => {
+                console.error("Health API Error:", err);
+                return null;
+            });
+
+            let isHealthy = false;
+
+            if (healthRes && healthRes.ok) {
+
+                const healthData = await healthRes.json().catch(() => ({}));
+
+                console.log("Health Response:", healthData);
+
+                if (healthData?.status === "ok") {
+                    isHealthy = true;
                 }
-            } else {
-                // Mock fallback OCR response
-                setTimeout(() => {
-                    const mockExtractedData = [
-                        { id: Date.now() + 1, itemName: 'OCR Invoice Line Item #1', qty: 3, unit: 'Units', rate: 150, amount: 450, tax: 45, total: 495 },
-                        { id: Date.now() + 2, itemName: 'Extracted Service Charge', qty: 1, unit: 'Job', rate: 220, amount: 220, tax: 22, total: 242 },
-                        { id: Date.now() + 3, itemName: 'Software Processing Module', qty: 2, unit: 'Lic', rate: 310, amount: 620, tax: 62, total: 682 },
-                    ];
-                    setItems(mockExtractedData);
-                }, 1200);
             }
-        } finally {
-            setTimeout(() => {
+
+            if (!isHealthy) {
+                console.error("OCR Server Offline");
+
+                setOcrStatus('Error');
                 setIsProcessing(false);
-                setOcrStatus('Completed');
-                showToast('OCR Data Extracted Successfully!');
-            }, 1300);
+
+                showToast(
+                    'OCR Server is offline or unreachable.',
+                    'error'
+                );
+
+                return;
+            }
+
+            console.log("OCR Server Online");
+
+            // ==========================
+            // FILE UPLOAD
+            // ==========================
+            const formData = new FormData();
+
+            formData.append('file', file);
+
+            console.log("Uploading File:", file.name);
+
+            // ==========================
+            // OCR API CALL
+            // ==========================
+            const response = await fetch(
+                'https://api.extraction.wizzo.in/ocr',
+                {
+                    method: 'POST',
+                    body: formData
+                }
+            ).catch((err) => {
+                console.error("OCR API Error:", err);
+                return null;
+            });
+
+            if (!response || !response.ok) {
+
+                console.error(
+                    "OCR API Failed",
+                    response?.status
+                );
+
+                throw new Error("OCR API Failed");
+            }
+
+            const result = await response.json();
+
+            console.log("========== OCR RESPONSE ==========");
+            console.log(result);
+
+            if (!result?.success) {
+
+                console.error("OCR Response Success False");
+
+                throw new Error(
+                    result?.message || "OCR Failed"
+                );
+            }
+
+            // ==========================
+            // TAX INFO
+            // ==========================
+            const billWiseTax =
+                result?.bill_wise_tax || [];
+
+            const taxInfo =
+                billWiseTax.length > 0
+                    ? billWiseTax[0]
+                    : {};
+
+            const taxPercent =
+                Number(taxInfo?.rate || 0);
+
+            const billTaxAmount =
+                Number(taxInfo?.amount || 0);
+
+            console.log("Tax %:", taxPercent);
+            console.log("Bill Tax Amount:", billTaxAmount);
+
+            // ==========================
+            // ITEMS
+            // ==========================
+            const responseItems =
+                result?.items ||
+                result?.data ||
+                [];
+
+            console.log(
+                "OCR Items Count:",
+                responseItems.length
+            );
+
+            const formattedItems =
+                responseItems.map((item, index) => {
+
+                    const qty =
+                        Number(item?.qty || 0);
+
+                    const cost =
+                        Number(item?.rate || 0);
+
+                    const lineTotal =
+                        Number(
+                            item?.total ||
+                            item?.line_total ||
+                            0
+                        );
+
+                    const taxAmount =
+                        Number(
+                            item?.tax_amount ||
+                            0
+                        );
+
+                    const netTotal =
+                        Number(
+                            item?.net_total ||
+                            (lineTotal + taxAmount)
+                        );
+
+                    const totalAmount =
+                        Number(
+                            item?.subtotal ||
+                            lineTotal
+                        );
+
+                    console.log(
+                        `Item ${index + 1}`,
+                        {
+                            product_name:
+                                item?.ItemName ||
+                                item?.itemName ||
+                                "",
+
+                            qty,
+                            cost,
+                            lineTotal,
+                            taxAmount,
+                            netTotal,
+                            totalAmount
+                        }
+                    );
+
+                    return {
+
+                        id:
+                            Date.now() + index,
+
+                        product_name:
+                            item?.ItemName ||
+                            item?.itemName ||
+                            "",
+
+                        qty,
+
+                        cost,
+
+                        line_total:
+                            lineTotal,
+
+                        tax_percent:
+                            taxPercent,
+
+                        tax_amount:
+                            taxAmount,
+
+                        net_total:
+                            netTotal,
+
+                        total_amount:
+                            totalAmount
+                    };
+                });
+
+            console.log(
+                "Formatted Items:",
+                formattedItems
+            );
+
+            // ==========================
+            // UPDATE TABLE
+            // ==========================
+            setItems(formattedItems);
+
+            // ==========================
+            // BILL SUMMARY
+            // ==========================
+            const subtotal =
+                Number(
+                    result?.subtotal ||
+                    result?.total_amount ||
+                    0
+                );
+
+            const grandTotal =
+                Number(
+                    result?.grand_total ||
+                    result?.net_total ||
+                    (subtotal + billTaxAmount)
+                );
+
+            console.log(
+                "========== BILL SUMMARY =========="
+            );
+
+            console.log(
+                "Subtotal:",
+                subtotal
+            );
+
+            console.log(
+                "Tax Percent:",
+                taxPercent
+            );
+
+            console.log(
+                "Tax Amount:",
+                billTaxAmount
+            );
+
+            console.log(
+                "Grand Total:",
+                grandTotal
+            );
+
+            if (typeof setInvoiceSummary === "function") {
+
+                setInvoiceSummary({
+                    subtotal,
+                    taxPercent,
+                    taxAmount: billTaxAmount,
+                    grandTotal
+                });
+            }
+
+            setOcrStatus('Completed');
+
+            showToast(
+                'OCR Data Extracted Successfully!',
+                'success'
+            );
+
+        } catch (error) {
+
+            console.error(
+                "OCR PROCESS ERROR:",
+                error
+            );
+
+            setOcrStatus('Error');
+
+            showToast(
+                error.message ||
+                'OCR Processing Failed',
+                'error'
+            );
+
+        } finally {
+
+            setIsProcessing(false);
+
+            console.log(
+                "========== OCR END =========="
+            );
         }
     };
 
@@ -281,17 +612,25 @@ export default function OcrProcessing({ currency }) {
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
-        showToast('Table Data & Document Preview Cleared Successfully!');
+        showToast('Table Data Cleared Successfully!');
     };
 
     return (
         <div className="ocr-page-root">
             {/* Toast Notification */}
             {toastMessage && (
-                <div className="ocr-toast">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
+                <div className={`ocr-toast ${toastType === 'error' ? 'error' : ''}`}>
+                    {toastType === 'error' ? (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    ) : (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    )}
                     <span>{toastMessage}</span>
                 </div>
             )}

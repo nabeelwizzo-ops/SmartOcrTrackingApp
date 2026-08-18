@@ -4,7 +4,7 @@ import SettingsPage from './SettingsPage';
 import './DashBoard.css';
 
 export default function DashBoard({ onLogout }) {
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);

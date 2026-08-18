@@ -23,16 +23,10 @@
 }
 
 .dashboard-root.dark-theme .logo-text,
-.dashboard-root.dark-theme .content-title,
-.dashboard-root.dark-theme .activity-heading,
-.dashboard-root.dark-theme .metric-value,
-.dashboard-root.dark-theme .font-semibold,
-.dashboard-root.dark-theme .font-medium {
+.dashboard-root.dark-theme .content-title {
     color: #f8fafc;
 }
 
-.dashboard-root.dark-theme .metric-card,
-.dashboard-root.dark-theme .activity-card,
 .dashboard-root.dark-theme .dashboard-header {
     background-color: #1e293b;
     border-color: #334155;
@@ -53,14 +47,7 @@
     color: #ffffff;
 }
 
-.dashboard-root.dark-theme .activity-table th {
-    color: #94a3b8;
-    border-bottom-color: #334155;
-}
 
-.dashboard-root.dark-theme .activity-table td {
-    border-bottom-color: #334155;
-}
 
 .dashboard-root.dark-theme .theme-toggle-btn {
     background-color: #334155;
@@ -593,10 +580,7 @@
     background: #f1f5f9;
 }
 
-.dashboard-root.dark-theme .mobile-activity-item {
-    background: #1e293b;
-    border-color: #334155;
-}
+
 
 .mobile-item-top {
     display: flex;
@@ -611,9 +595,7 @@
     color: #0f172a;
 }
 
-.dashboard-root.dark-theme .mobile-invoice-id {
-    color: #f8fafc;
-}
+
 
 .mobile-item-bottom {
     display: flex;
@@ -629,9 +611,7 @@
     word-break: break-all;
 }
 
-.dashboard-root.dark-theme .mobile-file-name {
-    color: #cbd5e1;
-}
+
 
 .mobile-date {
     color: #64748b;
