@@ -191,7 +191,7 @@ export default function OcrProcessing({ currency }) {
             console.log("Checking OCR Server Health...");
 
             const healthRes = await fetch(
-                'http://api.extraction.wizzo.in/health'
+                'https://api.extraction.wizzo.in/health'
             ).catch((err) => {
                 console.error("Health API Error:", err);
                 return null;
