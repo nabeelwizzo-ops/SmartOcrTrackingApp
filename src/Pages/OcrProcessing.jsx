@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import './OcrProcessing.css';
+import InvoiceMetadataOptions from '../Components/InvoiceMetadataOptions';
 
 export default function OcrProcessing({ currency }) {
     const selectedCurrency = currency || localStorage.getItem('app_currency') || '$';
@@ -10,6 +11,13 @@ export default function OcrProcessing({ currency }) {
     const [fileProgress, setFileProgress] = useState(0);
     const [uploadError, setUploadError] = useState(null);
     const fileInputRef = useRef(null);
+
+    // Invoice Header Metadata Options State
+    const getTodayDate = () => new Date().toISOString().split('T')[0];
+    const [invoiceNumber, setInvoiceNumber] = useState('');
+    const [invoiceDate, setInvoiceDate] = useState(getTodayDate);
+    const [partyName, setPartyName] = useState('');
+    const [supplierName, setSupplierName] = useState('');
 
     // Document Preview Controls State
     const [zoom, setZoom] = useState(1);
@@ -449,6 +457,14 @@ export default function OcrProcessing({ currency }) {
                 });
             }
 
+            // ==========================
+            // HEADER METADATA EXTRACTION
+            // ==========================
+            setInvoiceNumber(result?.invoice_number || result?.invoiceNo || result?.invoice_num || 'INV-2026-001');
+            setInvoiceDate(result?.invoice_date || result?.date || new Date().toISOString().split('T')[0]);
+            setPartyName(result?.party_name || result?.customer_name || result?.buyer_name || 'Customer / Party Name');
+            setSupplierName(result?.supplier_name || result?.vendor_name || result?.seller_name || 'Supplier / Vendor Name');
+
             setOcrStatus('Completed');
 
             showToast(
@@ -492,6 +508,10 @@ export default function OcrProcessing({ currency }) {
         setCurrentPage(1);
         setItems([]);
         setDiscount(0);
+        setInvoiceNumber('');
+        setInvoiceDate(getTodayDate());
+        setPartyName('');
+        setSupplierName('');
     };
 
     // Table Row Actions
@@ -567,7 +587,18 @@ export default function OcrProcessing({ currency }) {
     // Save & Export Handlers
     const handleSaveInvoice = async () => {
         try {
-            const payload = { items, subtotal, totalTax, discount, netAmount, createdAt: new Date().toISOString() };
+            const payload = {
+                invoiceNumber,
+                invoiceDate,
+                partyName,
+                supplierName,
+                items,
+                subtotal,
+                totalTax,
+                discount,
+                netAmount,
+                createdAt: new Date().toISOString()
+            };
             await fetch('/api/invoice/save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -609,6 +640,10 @@ export default function OcrProcessing({ currency }) {
         setZoom(1);
         setRotation(0);
         setCurrentPage(1);
+        setInvoiceNumber('');
+        setInvoiceDate(getTodayDate());
+        setPartyName('');
+        setSupplierName('');
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
@@ -831,6 +866,18 @@ export default function OcrProcessing({ currency }) {
                     )}
                 </div>
             </div>
+
+            {/* Section 2.5: Invoice Header Details & Options */}
+            <InvoiceMetadataOptions
+                invoiceNumber={invoiceNumber}
+                setInvoiceNumber={setInvoiceNumber}
+                invoiceDate={invoiceDate}
+                setInvoiceDate={setInvoiceDate}
+                partyName={partyName}
+                setPartyName={setPartyName}
+                supplierName={supplierName}
+                setSupplierName={setSupplierName}
+            />
 
             {/* Section 3: Extracted Invoice Data Table */}
             <div className="ocr-card table-card">
